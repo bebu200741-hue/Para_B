@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi San Valentín</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Arial', sans-serif;
+            background-color: #fffafb;
+            display: flex; flex-direction: column;
+            min-height: 100vh; overflow-x: hidden;
+        }
+
+        .page-container {
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            flex-grow: 1; padding: 20px; gap: 30px;
+        }
+
+        /* Sección superior: Texto y Árbol */
+        .hero-section {
+            display: flex; flex-direction: row;
+            align-items: center; justify-content: center;
+            width: 100%; max-width: 1200px;
+            gap: 40px; flex-wrap: wrap;
+        }
+
+        /* Cuadro de Texto */
+        #dedication-text {
+            flex: 1; min-width: 320px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 182, 193, 0.2);
+            font-size: 1.1em; line-height: 1.6; color: #444;
+            z-index: 10;
+        }
+
+        /* Contenedor del Árbol */
+        #tree-container {
+            flex: 1; min-width: 320px;
+            display: flex; justify-content: center;
+            z-index: 5; 
+            opacity: 0; /* Empieza oculto */
+            transition: opacity 1s ease-in-out;
+        }
+
+        #tree-container svg { width: 100%; max-width: 450px; height: auto; }
+
+        /* Firma / Pregunta Final */
+        .signature {
+            display: block; margin-top: 25px;
+            font-size: 1.7em; color: #d63384; font-weight: bold;
+            opacity: 0; transition: opacity 1s;
+        }
+        .signature.visible { opacity: 1; }
+
+        /* --- ESTILOS DE LA GALERÍA DE FOTOS --- */
+        #photo-gallery {
+            display: flex; gap: 15px; justify-content: center;
+            flex-wrap: wrap; margin-top: 30px;
+            max-width: 900px;
+        }
+
+        /* Estilo de cada "Polaroid" */
+        .photo-card {
+            background: white; padding: 10px 10px 25px 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            transition: transform 0.3s, z-index 0.3s, opacity 0.8s, filter 0.8s;
+            position: relative;
+            opacity: 0; /* Empiezan ocultas */
+            filter: blur(5px);
+            transform: translateY(30px) scale(0.9); /* Posición inicial para la animación */
+        }
+        
+        /* Cuando se activa la galería, las fotos aparecen */
+        #photo-gallery.visible .photo-card {
+            opacity: 1;
+            filter: blur(0);
+        }
+
+        .photo-card img {
+            display: block; border-radius: 2px;
+            object-fit: cover;
+        }
+
+        /* Tamaños según orientación */
+        .photo-card.h { width: 220px; }
+        .photo-card.h img { width: 100%; height: 150px; }
+        .photo-card.v { width: 150px; }
+        .photo-card.v img { width: 100%; height: 200px; }
+
+        /* Rotaciones y orden de aparición (cascada) */
+        .photo-card:nth-child(1) { transform: rotate(-3deg) translateY(30px) scale(0.9); z-index: 1; transition-delay: 0.2s; }
+        .photo-card:nth-child(2) { transform: rotate(2deg) translateY(30px) scale(0.9); z-index: 2; transition-delay: 0.4s; }
+        .photo-card:nth-child(3) { transform: rotate(-4deg) translateY(30px) scale(0.9); z-index: 1; transition-delay: 0.6s; }
+        .photo-card:nth-child(4) { transform: rotate(3deg) translateY(30px) scale(0.9); z-index: 2; transition-delay: 0.8s; }
+
+        /* Estado final de las fotos (cuando son visibles) */
+        #photo-gallery.visible .photo-card:nth-child(1) { transform: rotate(-3deg) translateY(0) scale(1); }
+        #photo-gallery.visible .photo-card:nth-child(2) { transform: rotate(2deg) translateY(10px) scale(1); }
+        #photo-gallery.visible .photo-card:nth-child(3) { transform: rotate(-4deg) translateY(-5px) scale(1); }
+        #photo-gallery.visible .photo-card:nth-child(4) { transform: rotate(3deg) translateY(0) scale(1); }
+
+        /* Efecto Hover */
+        .photo-card:hover { transform: scale(1.1) rotate(0deg) !important; z-index: 10; transition-delay: 0s !important; }
+
+        /* Contador */
+        #countdown {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 15px 35px; border-radius: 40px;
+            text-align: center; font-size: 1.05em; color: #555;
+            opacity: 0; transition: opacity 1s; z-index: 10;
+        }
+
+        /* Botón de Música */
+        #music-btn {
+            position: fixed; bottom: 25px; right: 25px; z-index: 100;
+            background: #fff; border: 2px solid #ffb6c1;
+            padding: 12px 22px; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(214, 51, 132, 0.2);
+            font-weight: bold; color: #d63384;
+            transition: 0.3s;
+        }
+        #music-btn:hover { transform: scale(1.05); background: #fff0f3; }
+
+        /* Pétalos Flotantes */
+        #floating-objects { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .floating-petal { position: absolute; background-color: #ffc0cb; border-radius: 100% 0 100% 0; opacity: 0.5; }
+    </style>
+</head>
+<body>
+
+    <div class="page-container">
+        <div class="hero-section">
+            <div id="dedication-text"></div>
+            <div id="tree-container"></div>
+        </div>
+
+        <div id="photo-gallery">
+            <div class="photo-card h"><img src="Img/foto1.jpg" alt="Nosotros 1"></div>
+            <div class="photo-card v"><img src="Img/foto2.jpg" alt="Nosotros 2"></div>
+            <div class="photo-card v"><img src="Img/foto3.jpg" alt="Nosotros 3"></div>
+            <div class="photo-card h"><img src="Img/foto4.jpg" alt="Nosotros 4"></div>
+        </div>
+        
+        <div id="countdown"></div>
+    </div>
+
+    <div id="floating-objects"></div>
+    <audio id="bg-music" loop></audio>
+
+    <script>
+        // Arrancamos todo cuando la página carga
+        window.onload = () => {
+            showDedicationText();
+            setupMusic();
+        };
+
+        function getURLParam(name) {
+            return new URL(window.location.href).searchParams.get(name);
+        }
+
+        // 1. Escribe el texto
+        function showDedicationText() {
+            let text = getURLParam('text') || "Para el amor de mi vida:\n\nSiempre supe que eras la correcta. Tu sonrisa, tu voz, tu forma de ser… todo de vos me hace sentir en casa.\n\nGracias por acompañarme en cada paso, por entenderme incluso en silencio, y por llenar mis días de amor.\n\nTe amo más de lo que las palabras pueden expresar. Y ahora te pregunto...";
+            const container = document.getElementById('dedication-text');
+            let i = 0;
+            function type() {
+                if (i <= text.length) {
+                    container.innerText = text.slice(0, i);
+                    i++;
+                    setTimeout(type, text[i-1] === '\n' ? 350 : 45);
+                } else {
+                    // Cuando termina el texto, muestra la firma y empieza a animar el árbol
+                    showSignature();
+                    startTreeAnimation();
+                }
+            }
+            type();
+        }
+
+        function showSignature() {
+            const container = document.getElementById('dedication-text');
+            const sig = document.createElement('div');
+            sig.className = 'signature';
+            sig.innerText = getURLParam('firma') || "Queres ser mi San Valentin?";
+            container.appendChild(sig);
+            setTimeout(() => sig.classList.add('visible'), 100);
+        }
+
+        // 2. Anima el dibujo del árbol
+        function startTreeAnimation() {
+            const treeCont = document.getElementById('tree-container');
+            
+            fetch('Img/treelove.svg')
+                .then(res => res.text())
+                .then(svgText => {
+                    treeCont.innerHTML = svgText;
+                    const svg = treeCont.querySelector('svg');
+                    const allPaths = Array.from(svg.querySelectorAll('path'));
+                    
+                    // Prepara los trazos para ser dibujados
+                    allPaths.forEach(path => {
+                        path.style.stroke = '#222';
+                        path.style.strokeWidth = '2';
+                        path.style.fillOpacity = '0';
+                        const length = path.getTotalLength();
+                        path.style.strokeDasharray = length;
+                        path.style.strokeDashoffset = length;
+                    });
+
+                    // Hace visible el contenedor
+                    treeCont.style.opacity = "1";
+
+                    // Inicia la animación de dibujo
+                    setTimeout(() => {
+                        allPaths.forEach((path, i) => {
+                            path.style.transition = `stroke-dashoffset 1.5s ease ${i * 0.05}s, fill-opacity 0.8s ${1 + i * 0.05}s`;
+                            path.style.strokeDashoffset = 0;
+                            setTimeout(() => {
+                                path.style.fillOpacity = '1';
+                                path.style.stroke = '';
+                            }, 1500 + i * 50);
+                        });
+                    }, 100);
+
+                    // Calcula el tiempo que tarda en dibujarse el árbol (~2.5s)
+                    const treeAnimationTime = 2500; 
+                    // Tiempo de espera adicional después del árbol (2.5 segundos)
+                    const pauseTime = 2500;
+
+                    // 3. Espera y luego muestra el final
+                    setTimeout(() => {
+                        revealFinalElements();
+                    }, treeAnimationTime + pauseTime);
+                });
+        }
+
+        // 4. Muestra las fotos y el contador
+        function revealFinalElements() {
+            // Activa la clase para que las fotos aparezcan en cascada
+            document.getElementById('photo-gallery').classList.add('visible');
+            
+            document.getElementById('countdown').style.opacity = "1";
+            showCountdown();
+            startFloatingObjects();
+        }
+
+        function showCountdown() {
+            const container = document.getElementById('countdown');
+            const startDate = new Date('2021-06-10T00:00:00'); 
+            function update() {
+                const now = new Date();
+                const diff = now - startDate;
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                container.innerHTML = `Desde que nos elegimos: <b>${days} días</b>`;
+            }
+            update();
+            setInterval(update, 1000);
+        }
+
+        function startFloatingObjects() {
+            const container = document.getElementById('floating-objects');
+            function spawn() {
+                const el = document.createElement('div');
+                el.className = 'floating-petal';
+                el.style.left = Math.random() * 100 + '%';
+                el.style.top = '110%';
+                const size = (Math.random() * 15 + 10) + 'px';
+                el.style.width = size; el.style.height = size;
+                container.appendChild(el);
+                const duration = 6000 + Math.random() * 4000;
+                el.animate([
+                    { transform: `translate(0, 0) rotate(0deg)`, opacity: 0.8 },
+                    { transform: `translate(${(Math.random()-0.5)*300}px, -120vh) rotate(720deg)`, opacity: 0 }
+                ], { duration: duration, easing: 'linear' });
+                setTimeout(() => el.remove(), duration);
+                setTimeout(spawn, 500);
+            }
+            spawn();
+        }
+
+        function setupMusic() {
+            const audio = document.getElementById('bg-music');
+            let musicaParam = getURLParam('musica');
+            let cancion = musicaParam ? decodeURIComponent(musicaParam) : 'musica.mp3';
+            audio.src = 'Music/' + cancion;
+
+            let btn = document.getElementById('music-btn');
+            if (!btn) {
+                btn = document.createElement('button');
+                btn.id = 'music-btn';
+                btn.textContent = '▶️ Música';
+                document.body.appendChild(btn);
+            }
+
+            const tryPlay = () => {
+                audio.play().then(() => {
+                    btn.textContent = '🔊 Música';
+                    document.removeEventListener('click', tryPlay);
+                }).catch(() => {});
+            };
+
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                if (audio.paused) { audio.play(); btn.textContent = '🔊 Música'; } 
+                else { audio.pause(); btn.textContent = '🔈 Música'; }
+            };
+            document.addEventListener('click', tryPlay, { once: true });
+        }
+    </script>
+</body>
+</html>
